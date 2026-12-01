@@ -4,6 +4,11 @@ All notable changes to this project will be documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Leaving the app while streaming no longer keeps the phone on the camera's Wi-Fi. On phones that can't stay on two Wi-Fi networks at once (Samsung Galaxy ships with this off), the camera took over the home Wi-Fi and other apps stayed offline until Otoscope was closed. The camera network is now released as soon as the app goes to the background.
+
 ## [0.11.1] — 2026-11-03
 
 ### Fixed
