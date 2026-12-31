@@ -20,12 +20,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.rubec.otoscope.debug.FileLog
 import dev.rubec.otoscope.ui.OtoscopeScreen
 import dev.rubec.otoscope.ui.theme.OtoscopeTheme
 import dev.rubec.otoscope.vendor.DiscoveryMode
+import dev.rubec.otoscope.vm.CameraState
 import dev.rubec.otoscope.vm.CameraViewModel
 
 class MainActivity : ComponentActivity() {
@@ -39,6 +42,18 @@ class MainActivity : ComponentActivity() {
             val vm: CameraViewModel = viewModel()
             val state by vm.state.collectAsStateWithLifecycle()
             val adverts by vm.adverts.collectAsStateWithLifecycle()
+
+            // Let the camera AP go once the app is backgrounded. On phones
+            // without local-only STA+STA concurrency (Samsung ships with it
+            // off), the camera AP takes over the only Wi-Fi interface, so
+            // holding the request leaves every other app offline until ours
+            // is killed. Only while streaming: the connect prompt is a dialog
+            // over us, and an in-flight connect must not be torn down.
+            LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+                if (!isChangingConfigurations && vm.state.value is CameraState.Streaming) {
+                    vm.disconnect()
+                }
+            }
 
             // Which discovery mode is waiting for a permission-request result.
             // Null when no request is pending. Only used to remember what to
